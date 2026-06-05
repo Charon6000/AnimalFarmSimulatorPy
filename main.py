@@ -1,5 +1,5 @@
 from arcade import run
-from classes.Manager.Window import Window
+from classes.Manager.Swiat import Swiat
 
-window = Window(800,400)
+swiat = Swiat(20, 20)
 run()
