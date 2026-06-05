@@ -3,7 +3,7 @@ import math
 from arcade.gui import UIManager, UIDropdown, UIBoxLayout, UIFlatButton
 import random
 
-from classes.Organisms import Wilk, Owca
+from classes.Organisms import Wilk, Owca, Antylopa, Lis, Zolw
 from classes.Source.Organism import Organism
 
 class Swiat(arcade.Window):
@@ -28,6 +28,14 @@ class Swiat(arcade.Window):
         self.height = win_height
         self.width = win_width
         self.turn = 0
+
+        self.OrganismClasses = [
+            Wilk.Wilk,
+            Owca.Owca,
+            Antylopa.Antylopa,
+            Lis.Lis,
+            Zolw.Zolw
+        ]
         
         self.createUI()
         self.generateOrganisms(10)
@@ -136,13 +144,10 @@ class Swiat(arcade.Window):
     
     def generateOrganisms(self, num):
         for i in range(num):
-            x = random.randint(1, self.cols)
-            y = random.randint(1, self.rows)
-            self.addOrganism(Wilk.Wilk(x,y, self))
-        for i in range(num):
-            x = random.randint(1, self.cols)
-            y = random.randint(1, self.rows)
-            self.addOrganism(Owca.Owca(x,y, self))
+            x = random.randint(0,self.getCols()-1)
+            y = random.randint(0,self.getRows()-1)
+            org = random.choice(self.OrganismClasses)
+            self.addOrganism(org(x, y, self))
 
     def organismOnPosition(self,x, y)->Organism:
         for i in range(len(self.organismList)):

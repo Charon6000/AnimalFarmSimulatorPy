@@ -1,0 +1,2 @@
+class Trawa():
+    pass
