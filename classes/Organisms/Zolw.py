@@ -1,6 +1,6 @@
 from classes.Source.Animal import Animal
-import arcade
-import random
+import arcade, random
+
 class Zolw(Animal):
     def __init__(self, x, y, swiat):
         super().__init__(x, y, 2, 1, swiat, arcade.color.GREEN, "Z")
@@ -14,5 +14,5 @@ class Zolw(Animal):
     def getClone(self):
         return Zolw(self._x, self._y, self._swiat)
     
-    def isParying(other):
+    def isParying(self,other):
         return isinstance(other, Animal) and other.getSila() < 5

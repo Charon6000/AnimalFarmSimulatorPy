@@ -1,6 +1,7 @@
 from classes.Source.Organism import Organism
-import random
 from abc import abstractmethod
+import random
+
 class Animal(Organism):
 
     def akcja(self, speed=1):
@@ -8,7 +9,7 @@ class Animal(Organism):
         ny = random.randint(-speed,speed) + self._y
 
         org = self._swiat.organismOnPosition(nx, ny)
-        if(nx > 0 and nx < self._swiat.getRows() and ny > 0 and ny< self._swiat.getCols()):
+        if(nx >= 0 and nx < self._swiat.getRows() and ny > 0 and ny< self._swiat.getCols()):
             self._prevX = self._x
             self._x=nx
             self._prevY = self._y
@@ -24,11 +25,37 @@ class Animal(Organism):
         if other.getZnak() == self.getZnak():
             self.Spread()
             return
+        className = type(other).__name__
         
-        if other.getSila() >= self.getSila():
-            self.setAlive(False)
-        else:
-            other.setAlive(False)
+        match(className):
+            case "Zolw":
+                if other.isParying(self):
+                    self.goToPrevPos()
+                    return
+            case "Czlowiek":
+                if other.niesmiertelnoscAvailable() and self.getSila() < other.getSila():
+                    other.RunAway()
+                    return
+            case "Antylopa":
+                if other.isRunningAway():
+                    other.RunAway()
+                    return
+            case "Guarana":
+                self.raisePower(3)
+                other.setAlive(False)
+                return  
+            case "WilczeJagody"|"BarszczSosnowskiego":
+                other.setAlive(False)
+                self.setAlive(False)
+                return  
+            
+            case "Trawa"|"Mlecz":
+                return
+            case _:
+                if other.getSila() >= self.getSila():
+                    self.setAlive(False)
+                else:
+                    other.setAlive(False)
 
     @abstractmethod
     def getClone(self):
@@ -48,3 +75,6 @@ class Animal(Organism):
             clone._y = ny
             self._swiat.addOrganism(clone)
         self.goToPrevPos()
+
+    def raisePower(self,num):
+        self._sila += num

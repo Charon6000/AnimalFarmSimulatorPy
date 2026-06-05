@@ -3,7 +3,7 @@ import math
 from arcade.gui import UIManager, UIDropdown, UIBoxLayout, UIFlatButton
 import random
 
-from classes.Organisms import Wilk, Owca, Antylopa, Lis, Zolw
+from classes.Organisms import Wilk, Owca, Antylopa, Lis, Zolw, Trawa, Mlecz, BarszczSosnowskiego, Guarana, WilczeJagody
 from classes.Source.Organism import Organism
 
 class Swiat(arcade.Window):
@@ -34,7 +34,12 @@ class Swiat(arcade.Window):
             Owca.Owca,
             Antylopa.Antylopa,
             Lis.Lis,
-            Zolw.Zolw
+            Zolw.Zolw,
+            Mlecz.Mlecz,
+            Trawa.Trawa,
+            BarszczSosnowskiego.BarszczSosnowskiego,
+            Guarana.Guarana,
+            WilczeJagody.WilczeJagody
         ]
         
         self.createUI()
@@ -44,6 +49,20 @@ class Swiat(arcade.Window):
         self.clear()
         
         self.grid.draw()
+
+        for org in self.organismList:
+            if org.isAlive():
+                w = self.marginLeft/2 + org.getX() * (self.cellSize + self.cellSeparator*2)
+                h = self.marginTop/2 + org.getY() * (self.cellSize + self.cellSeparator*2)
+                
+                arcade.draw_text(
+                    text=org.getZnak(),
+                    x=w - self.cellSize/4, 
+                    y=h - self.cellSize/4,
+                    color=org.getTextColor(),
+                    font_size=self.cellSize/2,
+                    bold=True
+                )
 
         arcade.draw_text(
             text="Hubert Witkowski 207985",
@@ -94,23 +113,11 @@ class Swiat(arcade.Window):
 
     def drawBoard(self):
         self.grid.clear()
-        for x in range(0,self.cols):
-            for y in range(0,self.rows):
+        
+        for x in range(self.cols):
+            for y in range(self.rows):
                 w = self.marginLeft/2 + x * (self.cellSize + self.cellSeparator*2)
                 h = self.marginTop/2 + y * (self.cellSize + self.cellSeparator*2)
-                square_points = [(w+self.cellSize/2,h+self.cellSize/2),(w+self.cellSize/2,h-self.cellSize/2), (w-self.cellSize/2,h-self.cellSize/2),(w-self.cellSize/2,h+self.cellSize/2)]
-                #potem uzywac metod z Organizmow
-                organism = self.organismOnPosition(x,y)
-                if organism != None:
-                    self.grid.append(organism.rysuj(square_points))
-                    arcade.draw_text(
-                        text=organism.getZnak(),
-                        x = w,
-                        y = h,
-                        color=arcade.color.BLACK,
-                        font_size=self.cellSize
-                    )
-                    continue
                 self.grid.append(arcade.shape_list.create_rectangle_outline(
                     center_x=w,
                     center_y=h,
@@ -119,6 +126,13 @@ class Swiat(arcade.Window):
                     color=arcade.color.DARK_GRAY,
                     border_width=2
                 ))
+
+        for org in self.organismList:
+            if org.isAlive():
+                w = self.marginLeft/2 + org.getX() * (self.cellSize + self.cellSeparator*2)
+                h = self.marginTop/2 + org.getY() * (self.cellSize + self.cellSeparator*2)
+                square_points = [(w+self.cellSize/2,h+self.cellSize/2),(w+self.cellSize/2,h-self.cellSize/2), (w-self.cellSize/2,h-self.cellSize/2),(w-self.cellSize/2,h+self.cellSize/2)]
+                self.grid.append(org.rysuj(square_points))
 
     def nextTurn(self, event):
         self.turn+=1
