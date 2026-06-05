@@ -3,8 +3,8 @@ import math
 from arcade.gui import UIManager, UIDropdown, UIBoxLayout, UIFlatButton
 
 class Swiat(arcade.Window):
-    organismList = {}
-    newOrganismList = {}
+    organismList = []
+    newOrganismList = []
     
     def __init__(self, cols, rows, cellSize=30):
         calc_height =rows*cellSize*1.5
@@ -80,14 +80,14 @@ class Swiat(arcade.Window):
 
         self.manager.add(self.buttonView)
 
-
-
     def drawBoard(self):
         self.grid.clear()
         for x in range(0,self.cols):
             for y in range(0,self.rows):
                 w = self.marginLeft/2 + x * (self.cellSize + self.cellSeparator*2)
                 h = self.marginTop/2 + y * (self.cellSize + self.cellSeparator*2)
+
+                #potem uzywac metod z Organizmow
                 self.grid.append(arcade.shape_list.create_polygon(
                     point_list=[(w+self.cellSize/2,h+self.cellSize/2),(w+self.cellSize/2,h-self.cellSize/2), (w-self.cellSize/2,h-self.cellSize/2),(w-self.cellSize/2,h+self.cellSize/2)],
                     color=(0,0,255)
@@ -103,6 +103,9 @@ class Swiat(arcade.Window):
     def nextTurn(self, event):
         self.turn+=1
         self.drawBoard()
+    
+    def addOrganism(self, organism):
+        self.newOrganismList.append(organism)
     
     def load(self, event):
         pass
