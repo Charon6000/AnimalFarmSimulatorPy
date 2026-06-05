@@ -3,7 +3,7 @@ import math
 from arcade.gui import UIManager, UIDropdown, UIBoxLayout, UIFlatButton
 import random
 
-from classes.Organisms import Wilk
+from classes.Organisms import Wilk, Owca
 from classes.Source.Organism import Organism
 
 class Swiat(arcade.Window):
@@ -31,7 +31,6 @@ class Swiat(arcade.Window):
         
         self.createUI()
         self.generateOrganisms(10)
-
 
     def on_draw(self):
         self.clear()
@@ -104,17 +103,26 @@ class Swiat(arcade.Window):
                         font_size=self.cellSize
                     )
                     continue
-                arcade.shape_list.create_polygon(
-                    point_list=square_points,
-                    color=arcade.color.WHITE
-                )
+                self.grid.append(arcade.shape_list.create_rectangle_outline(
+                    center_x=w,
+                    center_y=h,
+                    width=self.cellSize,
+                    height=self.cellSize,
+                    color=arcade.color.DARK_GRAY,
+                    border_width=2
+                ))
 
     def nextTurn(self, event):
         self.turn+=1
+        
+        for i in self.organismList:
+            if i.isAlive():
+                i.akcja()
+
         self.organismList +=self.newOrganismList
         self.newOrganismList.clear()
-        for i in self.organismList:
-            i.akcja()
+        self.deleteDead()
+        
         self.drawBoard()
     
     def addOrganism(self, organism):
@@ -131,6 +139,10 @@ class Swiat(arcade.Window):
             x = random.randint(1, self.cols)
             y = random.randint(1, self.rows)
             self.addOrganism(Wilk.Wilk(x,y, self))
+        for i in range(num):
+            x = random.randint(1, self.cols)
+            y = random.randint(1, self.rows)
+            self.addOrganism(Owca.Owca(x,y, self))
 
     def organismOnPosition(self,x, y)->Organism:
         for i in range(len(self.organismList)):
@@ -141,7 +153,11 @@ class Swiat(arcade.Window):
                 return self.newOrganismList[i]
         return None
 
+    def deleteDead(self):
+        self.organismList = [org for org in self.organismList if org.isAlive()]
+
     def getCols(self):
         return self.cols
+    
     def getRows(self):
         return self.rows

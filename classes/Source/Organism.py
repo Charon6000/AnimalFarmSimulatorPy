@@ -42,6 +42,9 @@ class Organism(ABC):
     def getY(self):
         return self._y
     
+    def getSila(self):
+        return self._sila
+    
     def setAlive(self, alive):
         self._isAlive = alive
 

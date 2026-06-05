@@ -2,21 +2,33 @@ from classes.Source.Organism import Organism
 import random
 from abc import abstractmethod
 class Animal(Organism):
-    def akcja(self):
-        x = random.randint(-1,1)
-        y = random.randint(-1,1)
-        if(self._x +x > 0 and self._x +x < self._swiat.getRows()):
+
+    def akcja(self, speed=1):
+        nx = random.randint(-speed,speed) + self._x
+        ny = random.randint(-speed,speed) + self._y
+
+        org = self._swiat.organismOnPosition(nx, ny)
+        if(nx > 0 and nx < self._swiat.getRows() and ny > 0 and ny< self._swiat.getCols()):
             self._prevX = self._x
-            self._x+=x
-        if(self._y +y > 0 and self._y +y < self._swiat.getCols()):
+            self._x=nx
             self._prevY = self._y
-            self._y+=y
+            self._y=ny
+            if org != None:
+                self.kolizja(org)
             
         self._wiek +=1
 
     def kolizja(self, other):
+        if other == self or other.isAlive() == False:
+            return
         if other.getZnak() == self.getZnak():
             self.Spread()
+            return
+        
+        if other.getSila() >= self.getSila():
+            self.setAlive(False)
+        else:
+            other.setAlive(False)
 
     @abstractmethod
     def getClone(self):
@@ -27,5 +39,12 @@ class Animal(Organism):
         self._y = self._prevY
 
     def Spread(self):
-        self._swiat.addOrganism(self.getClone())
+        nx = random.randint(-1,1) + self._x
+        ny = random.randint(-1,1) + self._y
+        org = self._swiat.organismOnPosition(nx,ny)
+        if org == None or org.isAlive() == False:
+            clone = self.getClone()
+            clone._x = nx
+            clone._y = ny
+            self._swiat.addOrganism(clone)
         self.goToPrevPos()
