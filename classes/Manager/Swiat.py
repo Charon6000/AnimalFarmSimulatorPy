@@ -1,6 +1,10 @@
 import arcade
 import math
 from arcade.gui import UIManager, UIDropdown, UIBoxLayout, UIFlatButton
+import random
+
+from classes.Organisms import Wilk
+from classes.Source.Organism import Organism
 
 class Swiat(arcade.Window):
     organismList = []
@@ -26,6 +30,7 @@ class Swiat(arcade.Window):
         self.turn = 0
         
         self.createUI()
+        self.generateOrganisms(10)
 
 
     def on_draw(self):
@@ -86,22 +91,30 @@ class Swiat(arcade.Window):
             for y in range(0,self.rows):
                 w = self.marginLeft/2 + x * (self.cellSize + self.cellSeparator*2)
                 h = self.marginTop/2 + y * (self.cellSize + self.cellSeparator*2)
-
+                square_points = [(w+self.cellSize/2,h+self.cellSize/2),(w+self.cellSize/2,h-self.cellSize/2), (w-self.cellSize/2,h-self.cellSize/2),(w-self.cellSize/2,h+self.cellSize/2)]
                 #potem uzywac metod z Organizmow
-                self.grid.append(arcade.shape_list.create_polygon(
-                    point_list=[(w+self.cellSize/2,h+self.cellSize/2),(w+self.cellSize/2,h-self.cellSize/2), (w-self.cellSize/2,h-self.cellSize/2),(w-self.cellSize/2,h+self.cellSize/2)],
-                    color=(0,0,255)
-                ))
-                arcade.draw_text(
-                    text="Z",
-                    x = w,
-                    y = h,
-                    color=arcade.color.BLACK,
-                    font_size=self.cellSize
+                organism = self.organismOnPosition(x,y)
+                if organism != None:
+                    self.grid.append(organism.rysuj(square_points))
+                    arcade.draw_text(
+                        text=organism.getZnak(),
+                        x = w,
+                        y = h,
+                        color=arcade.color.BLACK,
+                        font_size=self.cellSize
+                    )
+                    continue
+                arcade.shape_list.create_polygon(
+                    point_list=square_points,
+                    color=arcade.color.WHITE
                 )
 
     def nextTurn(self, event):
         self.turn+=1
+        self.organismList +=self.newOrganismList
+        self.newOrganismList.clear()
+        for i in self.organismList:
+            i.akcja()
         self.drawBoard()
     
     def addOrganism(self, organism):
@@ -113,4 +126,22 @@ class Swiat(arcade.Window):
     def save(self, event):
         pass
     
+    def generateOrganisms(self, num):
+        for i in range(num):
+            x = random.randint(1, self.cols)
+            y = random.randint(1, self.rows)
+            self.addOrganism(Wilk.Wilk(x,y, self))
 
+    def organismOnPosition(self,x, y)->Organism:
+        for i in range(len(self.organismList)):
+            if self.organismList[i].getX() == x and self.organismList[i].getY() == y:
+                return self.organismList[i]
+        for i in range(len(self.newOrganismList)):
+            if self.newOrganismList[i].getX() == x and self.newOrganismList[i].getY() == y:
+                return self.newOrganismList[i]
+        return None
+
+    def getCols(self):
+        return self.cols
+    def getRows(self):
+        return self.rows

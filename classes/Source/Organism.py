@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+import arcade
 class Organism(ABC):
 
     def __init__(self, x, y, sila, inicjatywa, swiat, kolor, znak):
@@ -10,8 +11,10 @@ class Organism(ABC):
         self._inicjatywa = inicjatywa
         self._swiat = swiat
         self._kolor = kolor
+        self._textKolor = arcade.color.WHITE
         self._znak = znak
         self._wiek = 0
+        self._isAlive = True
 
     @abstractmethod
     def akcja(self):
@@ -21,20 +24,29 @@ class Organism(ABC):
     def kolizja(self):
         pass
 
-    @abstractmethod
     def rysuj(self,punkty):
-        return self.swiat.arcade.shape_list.create_polygon(
+        return arcade.shape_list.create_polygon(
                     point_list=punkty,
-                    color=self.kolor
+                    color=self._kolor
                 )
     
     def getZnak(self):
         return self._znak
+    
+    def getTextColor(self):
+        return self._textKolor
     
     def getX(self):
         return self._x
     
     def getY(self):
         return self._y
+    
+    def setAlive(self, alive):
+        self._isAlive = alive
+
+    def isAlive(self):
+        return self._isAlive
+
                 
         

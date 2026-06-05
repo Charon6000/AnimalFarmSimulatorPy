@@ -1,14 +1,14 @@
-from Organism import Organism
+from classes.Source.Organism import Organism
 import random
 from abc import abstractmethod
 class Animal(Organism):
     def akcja(self):
         x = random.randint(-1,1)
         y = random.randint(-1,1)
-        if(x > 0 and x <= self._swiat.width):
+        if(self._x +x > 0 and self._x +x < self._swiat.getRows()):
             self._prevX = self._x
             self._x+=x
-        if(y > 0 and y <= self._swiat.height):
+        if(self._y +y > 0 and self._y +y < self._swiat.getCols()):
             self._prevY = self._y
             self._y+=y
             
