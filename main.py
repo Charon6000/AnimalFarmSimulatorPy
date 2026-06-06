@@ -1,6 +1,6 @@
 from arcade import run
-from classes.Manager.Swiat import Swiat
-from classes.Source.DisplayType import DisplayType
+from classes.Manager.Grid import Grid
+from classes.Manager.Hexal import Hexal
 
-swiat = Swiat(20, 20, displayType=DisplayType.GRID)
+swiat = Hexal(20, 20)
 run()

@@ -51,5 +51,12 @@ class Organism(ABC):
     def isAlive(self):
         return self._isAlive
 
-                
+    def toJson(self):
+        return{
+            "class":    type(self).__name__,
+            "x":    self.getX(),
+            "y": self.getY(),
+            "sila": self.getSila(),
+            "wiek": self._wiek,
+        }
         

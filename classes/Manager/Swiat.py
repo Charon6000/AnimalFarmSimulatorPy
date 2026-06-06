@@ -1,8 +1,8 @@
 import arcade
 import math
 from arcade.gui import UIManager, UIDropdown, UIBoxLayout, UIFlatButton
-import random
-
+import random, tkinter, json
+from tkinter import filedialog
 from classes.Organisms import BarszczSosnowskiego, WilczeJagody, Wilk, Owca, Antylopa, Lis, Zolw, Trawa, Mlecz, Guarana, Czlowiek, CyberOwca
 from classes.Source import Organism, Animal, DisplayType
 
@@ -172,10 +172,40 @@ class Swiat(arcade.Window):
         self.newOrganismList.append(organism)
     
     def load(self, event):
-        pass
+        root = tkinter.Tk()
+        root.withdraw()
 
+        root.attributes("-topmost", True)
+
+        file = filedialog.askopenfilename(
+            title="Wczytaj plik",
+            filetypes=[("Pliki json", "*.json"), ("Wszystkie pliki", "*.*")]
+        )
+
+        if file:
+            self.swiatFromFile(file)
+
+        root.destroy()
+    
     def save(self, event):
-        pass
+        root = tkinter.Tk()
+        root.withdraw()
+
+        root.attributes("-topmost", True)
+
+        file = filedialog.askopenfilename(
+            title="Zapisz plik",
+            filetypes=[("Pliki json", "*.json"), ("Wszystkie pliki", "*.*")]
+        )
+
+        if file:
+            with open(file, "w") as plik:
+                json.dump(self.swiatToJson(), plik, indent=4)
+            print(f"Poprawnie zapisano do pliku {file}")
+        else:
+            print(f"Nie udalo sie zapisac do pliku {file}")
+
+        root.destroy()
     
     def generateOrganisms(self, num):
         for i in range(num):
@@ -215,3 +245,54 @@ class Swiat(arcade.Window):
     
     def BSonBoard(self):
         return [org for org in self.organismList + self.newOrganismList if isinstance(org, BarszczSosnowskiego.BarszczSosnowskiego)]
+    
+    def swiatToJson(self):
+        return {
+            "rows": self.getRows(),
+            "cols": self.getCols(),
+            "turn": self.turn,
+            "cellSize": self.cellSize,
+            "displayType": self.displayType.name,
+            "orgarnismList":[org.toJson() for org in self.organismList if org.isAlive()],
+            "newOrgarnismList":[org.toJson() for org in self.newOrganismList if org.isAlive()]
+        }
+    
+    def swiatFromFile(self, file):
+        try:
+            with open(file, "r") as plik:
+                swiat = json.load(plik)
+            self.turn = swiat["turn"]
+            self.cols = swiat["cols"]
+            self.rows = swiat["rows"]
+            self.cellSize=swiat["cellSize"]
+            self.displayType= DisplayType.DisplayType.GRID if swiat["displayType"] == "GRID" else DisplayType.DisplayType.HEXAL
+            self.organismList.clear()
+            self.newOrganismList.clear()
+            klasy = {k.__name__ : k for k in self.OrganismClasses + [Czlowiek.Czlowiek]}
+
+            for org in swiat["orgarnismList"]:
+                norg = klasy[org["class"]](org["x"], org["y"], self)
+                norg._sila = org["sila"]
+                norg._wiek = org["wiek"]
+                self.organismList.append(norg)
+
+            for org in swiat["newOrgarnismList"]:
+                norg = klasy[org["class"]](org["x"], org["y"], self)
+                norg._sila = org["sila"]
+                norg._wiek = org["wiek"]
+                self.newOrganismList.append(norg)
+
+            calc_height =self.rows*self.cellSize*1.85
+            calc_width = self.cols*self.cellSize*2.5
+            self.marginTop = int(0.1 * calc_height)
+            self.marginLeft = int(0.1 * calc_width)
+            win_width = int(calc_width+ self.marginLeft*2)
+            win_height= int(calc_height + self.marginTop*2)
+            self.cellSeparator= int(self.cellSize/2)
+            self.set_size(win_width, win_height)
+
+            self.manager.clear()
+            self.createUI()
+            print(f"Poprawnie wczytano Gre z pliku {file}")
+        except FileNotFoundError:
+            print(f"Blad wczytywania pliku {file}")
