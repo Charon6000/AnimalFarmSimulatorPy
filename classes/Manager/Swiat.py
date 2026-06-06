@@ -4,22 +4,22 @@ from arcade.gui import UIManager, UIDropdown, UIBoxLayout, UIFlatButton
 import random
 
 from classes.Organisms import BarszczSosnowskiego, WilczeJagody, Wilk, Owca, Antylopa, Lis, Zolw, Trawa, Mlecz, Guarana, Czlowiek, CyberOwca
-from classes.Source import Organism, Animal
+from classes.Source import Organism, Animal, DisplayType
 
 class Swiat(arcade.Window):
     
-    def __init__(self, cols, rows, cellSize=30):
-        calc_height =rows*cellSize*1.5
-        calc_width = cols*cellSize*2
+    def __init__(self, cols, rows, cellSize=20, displayType = DisplayType.DisplayType.GRID):
+        calc_height =rows*cellSize*1.85
+        calc_width = cols*cellSize*2.5
         self.marginTop = int(0.1 * calc_height)
         self.marginLeft = int(0.1 * calc_width)
         win_width = int(calc_width+ self.marginLeft*2)
         win_height= int(calc_height + self.marginTop*2)
-        
+        self.displayType = displayType
         super().__init__(win_width, win_height, "Wirtualny Świat")
         arcade.set_background_color(arcade.color.AMAZON)
 
-        self.cellSeparator=int(cellSize/3)
+        self.cellSeparator= int(cellSize/2)
         self.rows = rows
         self.cols = cols
         self.cellSize=cellSize
@@ -47,12 +47,16 @@ class Swiat(arcade.Window):
         self.createUI()
         self.generateOrganisms(10)
         self.addOrganism(Czlowiek.Czlowiek(self.cols//2, self.rows//2, self))
+        square_points = lambda w,h: [(w+self.cellSize,h+self.cellSize),(w+self.cellSize,h-self.cellSize), (w-self.cellSize,h-self.cellSize),(w-self.cellSize,h+self.cellSize)]
+        hexal_points = lambda w,h: [(w+self.cellSize,h+self.cellSize/2),(w+self.cellSize,h-self.cellSize/2), (w,h-self.cellSize) ,(w-self.cellSize,h-self.cellSize/2),(w-self.cellSize,h+self.cellSize/2), (w,h+self.cellSize)]
+        self.calc_points = square_points if self.displayType == DisplayType.DisplayType.GRID else hexal_points
         self.nextTurn(None)
 
     def on_draw(self):
         self.clear()
         
         self.grid.draw()
+        self.deleteDead()
         self.drawBoard()
 
         arcade.draw_text(
@@ -125,15 +129,18 @@ class Swiat(arcade.Window):
 
     def drawBoard(self):
         self.grid.clear()
-        
         for x in range(self.cols):
             for y in range(self.rows):
                 w = self.marginLeft/2 + x * (self.cellSize + self.cellSeparator*2)
                 h = self.marginTop/2 + y * (self.cellSize + self.cellSeparator*2)
+
+                if y%2==1 and self.displayType == DisplayType.DisplayType.HEXAL:
+                    w += (self.cellSize + self.cellSeparator*2)/2
+
                 org = self.organismOnPosition(x, y)
+                points = self.calc_points(w,h)
                 if org != None and org.isAlive():
-                    square_points = [(w+self.cellSize/2,h+self.cellSize/2),(w+self.cellSize/2,h-self.cellSize/2), (w-self.cellSize/2,h-self.cellSize/2),(w-self.cellSize/2,h+self.cellSize/2)]
-                    self.grid.append(org.rysuj(square_points))
+                    self.grid.append(org.rysuj(points))
                     arcade.draw_text(
                         text=org.getZnak(),
                         x=w - self.cellSize/4, 
@@ -142,13 +149,11 @@ class Swiat(arcade.Window):
                         font_size=self.cellSize/2,
                         bold=True
                     )
-                self.grid.append(arcade.shape_list.create_rectangle_outline(
-                    center_x=w,
-                    center_y=h,
-                    width=self.cellSize,
-                    height=self.cellSize,
+                points += [points[0]]
+                self.grid.append(arcade.shape_list.create_line_strip(
+                    point_list=points,
                     color=arcade.color.DARK_GRAY,
-                    border_width=2
+                    line_width=2
                 ))
 
     def nextTurn(self, event):
@@ -161,7 +166,7 @@ class Swiat(arcade.Window):
 
         self.organismList +=self.newOrganismList
         self.newOrganismList.clear()
-        self.deleteDead()    
+        self.deleteDead()
 
     def addOrganism(self, organism):
         self.newOrganismList.append(organism)

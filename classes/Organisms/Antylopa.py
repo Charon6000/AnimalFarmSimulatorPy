@@ -1,6 +1,6 @@
 from classes.Source.Animal import Animal
-import arcade
-import random
+from classes.Source.DisplayType import DisplayType
+import arcade, random
 from classes.Organisms import Trawa, Mlecz
 class Antylopa(Animal):
     def __init__(self, x, y, swiat):
@@ -10,7 +10,12 @@ class Antylopa(Animal):
         super().akcja(2)
         
     def RunAway(self):
-        moveList = [[1,1], [1,0],[1,-1],[-1,1],[-1,0],[-1,-1],[0,1],[0,-1]]
+        moveList = [[1,0],[-1,0],[0,1],[0,-1]]
+        if self._swiat.displayType == DisplayType.GRID:
+            if self.getY()%2 ==1:
+                moveList +=[[1,-1],[1,1]]
+            else:
+                moveList +=[[-1,1],[-1,-1]]
         random.shuffle(moveList)
 
         for mv in moveList:
