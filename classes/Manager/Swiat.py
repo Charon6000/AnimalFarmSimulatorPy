@@ -47,9 +47,9 @@ class Swiat(arcade.Window):
         self.createUI()
         self.generateOrganisms(10)
         self.addOrganism(Czlowiek.Czlowiek(self.cols//2, self.rows//2, self))
-        square_points = lambda w,h: [(w+self.cellSize,h+self.cellSize),(w+self.cellSize,h-self.cellSize), (w-self.cellSize,h-self.cellSize),(w-self.cellSize,h+self.cellSize)]
-        hexal_points = lambda w,h: [(w+self.cellSize,h+self.cellSize/2),(w+self.cellSize,h-self.cellSize/2), (w,h-self.cellSize) ,(w-self.cellSize,h-self.cellSize/2),(w-self.cellSize,h+self.cellSize/2), (w,h+self.cellSize)]
-        self.calc_points = square_points if self.displayType == DisplayType.DisplayType.GRID else hexal_points
+        self.square_points = lambda w,h: [(w+self.cellSize,h+self.cellSize),(w+self.cellSize,h-self.cellSize), (w-self.cellSize,h-self.cellSize),(w-self.cellSize,h+self.cellSize)]
+        self.hexal_points = lambda w,h: [(w+self.cellSize,h+self.cellSize/2),(w+self.cellSize,h-self.cellSize/2), (w,h-self.cellSize) ,(w-self.cellSize,h-self.cellSize/2),(w-self.cellSize,h+self.cellSize/2), (w,h+self.cellSize)]
+        self.calc_points = self.square_points if self.displayType == DisplayType.DisplayType.GRID else self.hexal_points
         self.nextTurn(None)
 
     def on_draw(self):
@@ -119,11 +119,50 @@ class Swiat(arcade.Window):
         loadButton = UIFlatButton(text="Wczytaj", width=self.marginLeft*1.5, height=self.marginTop/math.sqrt(3))
         loadButton.on_click = self.load
 
+        self.sliderLabel = arcade.gui.UILabel(
+            text = f"Rozmiar komórki {self.cellSize}"
+        )
+        self.slider = arcade.gui.UISlider(
+            value = self.cellSize,
+            min_value = 5,
+            max_value = 50,
+            width = self.marginLeft*1.5,
+            height=self.marginTop/math.sqrt(3)
+        )
+
+        @self.slider.event("on_event")
+        def on_slider_change(event):
+            if isinstance(event, arcade.gui.UIMouseReleaseEvent):
+                self.cellSize = int(self.slider.value)
+                self.sliderLabel.text = f"Rozmiar komórki {self.cellSize}"
+                self.resizeWindow()
+                print("Zmieniono rozmiar komorek")
+
+        self.displayChange = arcade.gui.UIFlatButton(
+            text=self.displayType.name,
+            width= self.marginLeft*1.5,
+            height = self.marginTop/math.sqrt(3)
+            )
+        
+        @self.displayChange.event("on_click")
+        def on_displayChange_click(event):
+            if self.displayType == DisplayType.DisplayType.HEXAL:
+                self.displayType = DisplayType.DisplayType.GRID 
+                self.calc_points = self.square_points
+            else:
+                self.displayType = DisplayType.DisplayType.HEXAL
+                self.calc_points = self.hexal_points
+
+            self.displayChange.text=self.displayType.name
+            print("Przelaczono tryb wyswietlania")
 
         self.buttonView.add(turnButton)
         self.buttonView.add(self.comboBox)
         self.buttonView.add(saveButton)
         self.buttonView.add(loadButton)
+        self.buttonView.add(self.sliderLabel)
+        self.buttonView.add(self.slider)
+        self.buttonView.add(self.displayChange)
 
         self.manager.add(self.buttonView)
 
@@ -282,17 +321,22 @@ class Swiat(arcade.Window):
                 norg._wiek = org["wiek"]
                 self.newOrganismList.append(norg)
 
-            calc_height =self.rows*self.cellSize*1.85
-            calc_width = self.cols*self.cellSize*2.5
-            self.marginTop = int(0.1 * calc_height)
-            self.marginLeft = int(0.1 * calc_width)
-            win_width = int(calc_width+ self.marginLeft*2)
-            win_height= int(calc_height + self.marginTop*2)
-            self.cellSeparator= int(self.cellSize/2)
-            self.set_size(win_width, win_height)
-
-            self.manager.clear()
-            self.createUI()
+            self.calc_points = self.square_points if self.displayType == DisplayType.DisplayType.GRID else self.hexal_points
+            self.resizeWindow()
+            
             print(f"Poprawnie wczytano Gre z pliku {file}")
         except FileNotFoundError:
             print(f"Blad wczytywania pliku {file}")
+
+    def resizeWindow(self):
+        calc_height =self.rows*self.cellSize*1.85
+        calc_width = self.cols*self.cellSize*2.5
+        self.marginTop = int(0.1 * calc_height)
+        self.marginLeft = int(0.1 * calc_width)
+        win_width = int(calc_width+ self.marginLeft*2)
+        win_height= int(calc_height + self.marginTop*2)
+        self.cellSeparator= int(self.cellSize/2)
+        self.set_size(win_width, win_height)
+
+        self.manager.clear()
+        self.createUI()
