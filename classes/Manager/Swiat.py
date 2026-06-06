@@ -80,14 +80,28 @@ class Swiat(arcade.Window):
             case arcade.key.ENTER:
                 self.nextTurn(None)
     
+    def on_mouse_press(self, x, y, button, modifiers):
+        if self.manager.on_mouse_press(x, y, button, modifiers):
+            return
+        w = round((x - self.marginLeft/2)/ (self.cellSize + self.cellSeparator*2))
+        h = round((y-self.marginTop/2)/ (self.cellSize + self.cellSeparator*2))
+        if w < 0 or  w >= self.getCols() or h < 0 or h >= self.getRows():
+            return
+
+        print(f"Kliklem w {w} {h}")
+        print(f"Wybralem {self.comboBox.value}")
+
+        animal = [k for k in self.OrganismClasses if k.__name__ == self.comboBox.value]
+        self.addOrganism(animal[0](w,h,self))
+
     def createUI(self):
         self.manager = UIManager()
         self.manager.enable()
         self.buttonView = UIBoxLayout(x=self.width-self.marginLeft*2,y=self.height-self.marginTop*5)
         self.grid = arcade.shape_list.ShapeElementList()
-        comboBox = UIDropdown(
+        self.comboBox = UIDropdown(
             default="Wilk",
-            options=["Wilk", "Owca", "CyberOwca", "Lis", "Zolw","Antylopa", "Trawa", "Mlecz", "Guarana", "Wilcze Jagody", "Barszcz Sosnowskiego"],
+            options=[k.__name__ for k in self.OrganismClasses],
             width=self.marginLeft*1.5,
             height=self.marginTop/math.sqrt(3)
         )
@@ -103,7 +117,7 @@ class Swiat(arcade.Window):
 
 
         self.buttonView.add(turnButton)
-        self.buttonView.add(comboBox)
+        self.buttonView.add(self.comboBox)
         self.buttonView.add(saveButton)
         self.buttonView.add(loadButton)
 
