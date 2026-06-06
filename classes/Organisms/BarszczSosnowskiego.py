@@ -1,3 +1,5 @@
+from abc import abstractmethod
+
 from classes.Source.Plant import Plant
 from classes.Source.Animal import Animal
 import arcade
@@ -11,7 +13,7 @@ class BarszczSosnowskiego(Plant):
     def kolizja(self, other):
         if isinstance(other, Animal):
             other.setAlive(False)
-            print(f"Barszcz zabija {type(org).__name__}")
+            print(f"Barszcz zabija {type(other).__name__}")
         else:
             super().kolizja(other)
     

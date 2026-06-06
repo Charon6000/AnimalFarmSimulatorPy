@@ -22,14 +22,14 @@ class Plant(Organism):
         else:
             other.setAlive(False)
 
-    def getSpreadingChance(self):
+    def getSpreadingChance(self) -> int:
         return self.spreadingChance
 
     @abstractmethod
     def getClone(self):
         return Plant(self._x, self._y, self._sila, self._swiat, self._kolor, self._znak)
 
-    def Spread(self):
+    def Spread(self) -> None:
         moveList = [[1,1], [1,0],[1,-1],[-1,1],[-1,0],[-1,-1],[0,1],[0,-1]]
         random.shuffle(moveList)
 
@@ -40,9 +40,10 @@ class Plant(Organism):
                 continue
 
             org = self._swiat.organismOnPosition(self.getX() + mv[0], self.getY() + mv[1])
-            if org == None:
-                plant = self.getClone()
-                plant._x += mv[0]
-                plant._y += mv[1]
-                self._swiat.addOrganism(plant)
-                return
+            plant = self.getClone()
+            plant._x += mv[0]
+            plant._y += mv[1]
+            self._swiat.addOrganism(plant)
+            if org != None:
+                org.kolizja(plant)
+            return

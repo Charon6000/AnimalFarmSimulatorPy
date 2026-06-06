@@ -12,7 +12,7 @@ class Animal(Organism):
 
 
         org = self._swiat.organismOnPosition(nx, ny)
-        if(nx > 0 and nx < self._swiat.getRows() and ny > 0 and ny< self._swiat.getCols()):
+        if(nx >= 0 and nx < self._swiat.getRows() and ny >= 0 and ny< self._swiat.getCols()):
             self._x=nx
             self._y=ny
             if org != None:

@@ -4,7 +4,7 @@ from arcade.gui import UIManager, UIDropdown, UIBoxLayout, UIFlatButton
 import random
 
 from classes.Organisms import BarszczSosnowskiego, WilczeJagody, Wilk, Owca, Antylopa, Lis, Zolw, Trawa, Mlecz, Guarana, Czlowiek
-from classes.Source.Organism import Organism
+from classes.Source import Organism, Animal
 
 class Swiat(arcade.Window):
     
@@ -138,6 +138,7 @@ class Swiat(arcade.Window):
 
     def nextTurn(self, event):
         self.turn+=1
+        self.sortOrganisms()
         
         for i in self.organismList:
             if i.isAlive():
@@ -163,14 +164,25 @@ class Swiat(arcade.Window):
             org = random.choice(self.OrganismClasses)
             self.addOrganism(org(x, y, self))
 
-    def organismOnPosition(self,x, y)->Organism:
+    def sortOrganisms(self):
+        self.organismList.sort(key=lambda org: (org._inicjatywa, org._wiek))
+
+    def organismOnPosition(self,x, y)->Organism.Organism:
+        self.sortOrganisms()
+        roslina = None
         for i in range(len(self.organismList)):
             if self.organismList[i].getX() == x and self.organismList[i].getY() == y:
-                return self.organismList[i]
+                if isinstance(self.organismList[i], Animal.Animal):
+                    return self.organismList[i]
+                else:
+                    roslina = self.organismList[i]
         for i in range(len(self.newOrganismList)):
             if self.newOrganismList[i].getX() == x and self.newOrganismList[i].getY() == y:
-                return self.newOrganismList[i]
-        return None
+                if isinstance(self.newOrganismList[i], Animal.Animal):
+                    return self.newOrganismList[i]
+                else:
+                    roslina = self.newOrganismList[i]
+        return roslina
 
     def deleteDead(self):
         self.organismList = [org for org in self.organismList if org.isAlive()]

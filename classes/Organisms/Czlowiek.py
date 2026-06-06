@@ -9,6 +9,7 @@ class Czlowiek(Animal):
         self.niesmiertelnosc = -1
         self.superColor = arcade.color.RED_PURPLE
         self.normalColor = arcade.color.CREAM
+        self._textKolor = arcade.color.BLACK
 
     def akcja(self, speed=1):
         self.inputSystem()
@@ -18,7 +19,7 @@ class Czlowiek(Animal):
         nx = self.getX() + self.dx
         ny = self.getY() + self.dy
         org = self._swiat.organismOnPosition(nx, ny)
-        if nx > 0 and nx < self._swiat.getCols() and ny >0 and ny < self._swiat.getRows():
+        if nx >= 0 and nx < self._swiat.getCols() and ny >=0 and ny < self._swiat.getRows():
             self._x = nx
             self._y = ny
 
