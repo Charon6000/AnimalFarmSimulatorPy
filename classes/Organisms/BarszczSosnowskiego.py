@@ -2,6 +2,7 @@ from abc import abstractmethod
 
 from classes.Source.Plant import Plant
 from classes.Source.Animal import Animal
+from classes.Organisms.CyberOwca import CyberOwca
 import arcade
 class BarszczSosnowskiego(Plant):
     def __init__(self, x, y, swiat):
@@ -11,7 +12,10 @@ class BarszczSosnowskiego(Plant):
         return BarszczSosnowskiego(self._x, self._y, self._swiat)
     
     def kolizja(self, other):
-        if isinstance(other, Animal):
+        if isinstance(other, CyberOwca):
+            self.setAlive(False)
+            print(f"CyberOwca eliminuje Barszcz")
+        elif isinstance(other, Animal):
             other.setAlive(False)
             print(f"Barszcz zabija {type(other).__name__}")
         else:
@@ -25,6 +29,6 @@ class BarszczSosnowskiego(Plant):
         for i in range(-1, 2):
             for j in range(-1,2):
                 org = self._swiat.organismOnPosition(self.getX() + i, self.getY()+j)
-                if isinstance(org, Animal):
+                if isinstance(org, Animal) and not isinstance(org, CyberOwca):
                     org.setAlive(False)
                     print(f"Barszcz zabija {type(org).__name__}")

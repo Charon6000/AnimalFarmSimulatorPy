@@ -3,7 +3,7 @@ import math
 from arcade.gui import UIManager, UIDropdown, UIBoxLayout, UIFlatButton
 import random
 
-from classes.Organisms import BarszczSosnowskiego, WilczeJagody, Wilk, Owca, Antylopa, Lis, Zolw, Trawa, Mlecz, Guarana, Czlowiek
+from classes.Organisms import BarszczSosnowskiego, WilczeJagody, Wilk, Owca, Antylopa, Lis, Zolw, Trawa, Mlecz, Guarana, Czlowiek, CyberOwca
 from classes.Source import Organism, Animal
 
 class Swiat(arcade.Window):
@@ -40,7 +40,8 @@ class Swiat(arcade.Window):
             Trawa.Trawa,
             BarszczSosnowskiego.BarszczSosnowskiego,
             Guarana.Guarana,
-            WilczeJagody.WilczeJagody
+            WilczeJagody.WilczeJagody,
+            CyberOwca.CyberOwca
         ]
         
         self.createUI()
@@ -192,3 +193,6 @@ class Swiat(arcade.Window):
     
     def getRows(self):
         return self.rows
+    
+    def BSonBoard(self):
+        return [org for org in self.organismList + self.newOrganismList if isinstance(org, BarszczSosnowskiego.BarszczSosnowskiego)]
