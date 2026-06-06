@@ -10,7 +10,7 @@ class Antylopa(Animal):
         super().akcja(2)
         
     def RunAway(self):
-        moveList = [1,1], [1,0],[1,-1],[-1,1],[-1,0],[-1,-1],[0,1],[0,-1]
+        moveList = [[1,1], [1,0],[1,-1],[-1,1],[-1,0],[-1,-1],[0,1],[0,-1]]
         random.shuffle(moveList)
 
         for mv in moveList:
@@ -31,5 +31,5 @@ class Antylopa(Animal):
     def getClone(self):
         return Antylopa(self._x, self._y, self._swiat)\
     
-    def isRunningAway():
+    def isRunningAway(self):
         return random.randint(1,2) == 1;

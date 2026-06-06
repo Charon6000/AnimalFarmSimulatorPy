@@ -3,12 +3,10 @@ import math
 from arcade.gui import UIManager, UIDropdown, UIBoxLayout, UIFlatButton
 import random
 
-from classes.Organisms import Wilk, Owca, Antylopa, Lis, Zolw, Trawa, Mlecz, BarszczSosnowskiego, Guarana, WilczeJagody
+from classes.Organisms import BarszczSosnowskiego, WilczeJagody, Wilk, Owca, Antylopa, Lis, Zolw, Trawa, Mlecz, Guarana, Czlowiek
 from classes.Source.Organism import Organism
 
 class Swiat(arcade.Window):
-    organismList = []
-    newOrganismList = []
     
     def __init__(self, cols, rows, cellSize=30):
         calc_height =rows*cellSize*1.5
@@ -28,6 +26,9 @@ class Swiat(arcade.Window):
         self.height = win_height
         self.width = win_width
         self.turn = 0
+        self.key = arcade.key.UP
+        self.organismList = []
+        self.newOrganismList = []
 
         self.OrganismClasses = [
             Wilk.Wilk,
@@ -44,25 +45,14 @@ class Swiat(arcade.Window):
         
         self.createUI()
         self.generateOrganisms(10)
+        self.addOrganism(Czlowiek.Czlowiek(self.cols//2, self.rows//2, self))
+        self.nextTurn(None)
 
     def on_draw(self):
         self.clear()
         
         self.grid.draw()
-
-        for org in self.organismList:
-            if org.isAlive():
-                w = self.marginLeft/2 + org.getX() * (self.cellSize + self.cellSeparator*2)
-                h = self.marginTop/2 + org.getY() * (self.cellSize + self.cellSeparator*2)
-                
-                arcade.draw_text(
-                    text=org.getZnak(),
-                    x=w - self.cellSize/4, 
-                    y=h - self.cellSize/4,
-                    color=org.getTextColor(),
-                    font_size=self.cellSize/2,
-                    bold=True
-                )
+        self.drawBoard()
 
         arcade.draw_text(
             text="Hubert Witkowski 207985",
@@ -81,6 +71,13 @@ class Swiat(arcade.Window):
         )
 
         self.manager.draw()
+    
+    def on_key_press(self, key, modifiers):
+        match(key):
+            case arcade.key.UP | arcade.key.DOWN |arcade.key.RIGHT | arcade.key.LEFT |arcade.key.ESCAPE:
+                self.key = key
+            case arcade.key.ENTER:
+                self.nextTurn(None)
     
     def createUI(self):
         self.manager = UIManager()
@@ -118,6 +115,18 @@ class Swiat(arcade.Window):
             for y in range(self.rows):
                 w = self.marginLeft/2 + x * (self.cellSize + self.cellSeparator*2)
                 h = self.marginTop/2 + y * (self.cellSize + self.cellSeparator*2)
+                org = self.organismOnPosition(x, y)
+                if org != None and org.isAlive():
+                    square_points = [(w+self.cellSize/2,h+self.cellSize/2),(w+self.cellSize/2,h-self.cellSize/2), (w-self.cellSize/2,h-self.cellSize/2),(w-self.cellSize/2,h+self.cellSize/2)]
+                    self.grid.append(org.rysuj(square_points))
+                    arcade.draw_text(
+                        text=org.getZnak(),
+                        x=w - self.cellSize/4, 
+                        y=h - self.cellSize/4,
+                        color=org.getTextColor(),
+                        font_size=self.cellSize/2,
+                        bold=True
+                    )
                 self.grid.append(arcade.shape_list.create_rectangle_outline(
                     center_x=w,
                     center_y=h,
@@ -126,13 +135,6 @@ class Swiat(arcade.Window):
                     color=arcade.color.DARK_GRAY,
                     border_width=2
                 ))
-
-        for org in self.organismList:
-            if org.isAlive():
-                w = self.marginLeft/2 + org.getX() * (self.cellSize + self.cellSeparator*2)
-                h = self.marginTop/2 + org.getY() * (self.cellSize + self.cellSeparator*2)
-                square_points = [(w+self.cellSize/2,h+self.cellSize/2),(w+self.cellSize/2,h-self.cellSize/2), (w-self.cellSize/2,h-self.cellSize/2),(w-self.cellSize/2,h+self.cellSize/2)]
-                self.grid.append(org.rysuj(square_points))
 
     def nextTurn(self, event):
         self.turn+=1
@@ -143,10 +145,8 @@ class Swiat(arcade.Window):
 
         self.organismList +=self.newOrganismList
         self.newOrganismList.clear()
-        self.deleteDead()
-        
-        self.drawBoard()
-    
+        self.deleteDead()    
+
     def addOrganism(self, organism):
         self.newOrganismList.append(organism)
     

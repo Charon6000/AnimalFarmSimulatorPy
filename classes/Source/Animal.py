@@ -7,12 +7,13 @@ class Animal(Organism):
     def akcja(self, speed=1):
         nx = random.randint(-speed,speed) + self._x
         ny = random.randint(-speed,speed) + self._y
+        self._prevX = self._x
+        self._prevY = self._y
+
 
         org = self._swiat.organismOnPosition(nx, ny)
-        if(nx >= 0 and nx < self._swiat.getRows() and ny > 0 and ny< self._swiat.getCols()):
-            self._prevX = self._x
+        if(nx > 0 and nx < self._swiat.getRows() and ny > 0 and ny< self._swiat.getCols()):
             self._x=nx
-            self._prevY = self._y
             self._y=ny
             if org != None:
                 self.kolizja(org)
@@ -26,36 +27,44 @@ class Animal(Organism):
             self.Spread()
             return
         className = type(other).__name__
+        thisName = type(self).__name__
+        print(f"Kolizja {className} z {thisName}")
         
         match(className):
             case "Zolw":
                 if other.isParying(self):
+                    print(f"Zolw blokuje atak")
                     self.goToPrevPos()
                     return
             case "Czlowiek":
-                if other.niesmiertelnoscAvailable() and self.getSila() < other.getSila():
+                if other.niesmiertelnoscAvailable() and self.getSila() > other.getSila():
+                    print(f"Czlowiek ucieka")
                     other.RunAway()
                     return
             case "Antylopa":
                 if other.isRunningAway():
+                    print(f"Antylopa ucieka")
                     other.RunAway()
                     return
             case "Guarana":
+                print(f"{thisName} zjada Guarane")
                 self.raisePower(3)
                 other.setAlive(False)
                 return  
             case "WilczeJagody"|"BarszczSosnowskiego":
+                print(f"{className} i {thisName} zjadaja sie wzajemnie")
                 other.setAlive(False)
                 self.setAlive(False)
                 return  
             
             case "Trawa"|"Mlecz":
                 return
-            case _:
-                if other.getSila() >= self.getSila():
-                    self.setAlive(False)
-                else:
-                    other.setAlive(False)
+        if other.getSila() >= self.getSila():
+            self.setAlive(False)
+            print(f"{thisName} umiera")
+        else:
+            other.setAlive(False)
+            print(className, "umiera")
 
     @abstractmethod
     def getClone(self):
