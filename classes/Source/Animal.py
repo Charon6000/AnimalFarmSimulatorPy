@@ -28,7 +28,6 @@ class Animal(Organism):
             return
         className = type(other).__name__
         thisName = type(self).__name__
-        print(f"Kolizja {className} z {thisName}")
         
         match(className):
             case "Zolw":

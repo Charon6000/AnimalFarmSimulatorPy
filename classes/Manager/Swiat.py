@@ -133,10 +133,12 @@ class Swiat(arcade.Window):
         @self.slider.event("on_event")
         def on_slider_change(event):
             if isinstance(event, arcade.gui.UIMouseReleaseEvent):
-                self.cellSize = int(self.slider.value)
-                self.sliderLabel.text = f"Rozmiar komórki {self.cellSize}"
-                self.resizeWindow()
-                print("Zmieniono rozmiar komorek")
+                rect = self.slider.rect
+                if rect.x - rect.width <= event.x <= rect.x + rect.width and rect.y - rect.height <= event.y <= rect.y + rect.height:
+                    self.cellSize = int(self.slider.value)
+                    self.sliderLabel.text = f"Rozmiar komórki {self.cellSize}"
+                    self.resizeWindow()
+                    print("Zmieniono rozmiar komorek")
 
         self.displayChange = arcade.gui.UIFlatButton(
             text=self.displayType.name,
@@ -337,6 +339,6 @@ class Swiat(arcade.Window):
         win_height= int(calc_height + self.marginTop*2)
         self.cellSeparator= int(self.cellSize/2)
         self.set_size(win_width, win_height)
-
+        
         self.manager.clear()
         self.createUI()

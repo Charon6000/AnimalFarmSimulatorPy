@@ -19,8 +19,10 @@ class Plant(Organism):
         
         if other.getSila() >= self.getSila():
             self.setAlive(False)
+            print(f"{type(other).__name__} zabija {type(self).__name__}")
         else:
             other.setAlive(False)
+            print(f"{type(self).__name__} zabija {type(other).__name__}")
 
     def getSpreadingChance(self) -> int:
         return self.spreadingChance
