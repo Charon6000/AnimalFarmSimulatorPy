@@ -81,8 +81,7 @@ class Swiat(arcade.Window):
         match(key):
             case arcade.key.UP | arcade.key.DOWN |arcade.key.RIGHT | arcade.key.LEFT |arcade.key.ESCAPE:
                 self.key = key
-            case arcade.key.ENTER:
-                self.nextTurn(None)
+        self.nextTurn(None)
     
     def on_mouse_press(self, x, y, button, modifiers):
         if self.manager.on_mouse_press(x, y, button, modifiers):

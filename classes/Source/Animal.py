@@ -37,12 +37,12 @@ class Animal(Organism):
                     return
             case "Czlowiek":
                 if other.niesmiertelnoscAvailable() and self.getSila() > other.getSila():
-                    print(f"Czlowiek ucieka")
+                    print(f"Czlowiek ucieka przed {thisName}")
                     other.RunAway()
                     return
             case "Antylopa":
                 if other.isRunningAway():
-                    print(f"Antylopa ucieka")
+                    print(f"Antylopa ucieka przed {thisName}")
                     other.RunAway()
                     return
             case "Guarana":
@@ -60,10 +60,10 @@ class Animal(Organism):
                 return
         if other.getSila() >= self.getSila():
             self.setAlive(False)
-            print(f"{thisName} umiera")
+            print(f"{thisName} umiera od {className}")
         else:
             other.setAlive(False)
-            print(className, "umiera")
+            print(className, f"umiera od {thisName}")
 
     @abstractmethod
     def getClone(self):
