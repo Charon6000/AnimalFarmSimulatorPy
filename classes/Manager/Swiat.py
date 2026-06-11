@@ -277,6 +277,7 @@ class Swiat(arcade.Window):
 
     def deleteDead(self):
         self.organismList = [org for org in self.organismList if org.isAlive()]
+        self.newOrganismList = [org for org in self.newOrganismList if org.isAlive()]
 
     def getCols(self):
         return self.cols

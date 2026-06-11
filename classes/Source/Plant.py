@@ -47,5 +47,8 @@ class Plant(Organism):
             plant._y += mv[1]
             self._swiat.addOrganism(plant)
             if org != None:
+                if type(org).__name__ == type(self).__name__:
+                    plant.setAlive(False)
+                    return
                 org.kolizja(plant)
             return

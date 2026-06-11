@@ -23,7 +23,7 @@ class Animal(Organism):
     def kolizja(self, other):
         if other == self or other.isAlive() == False:
             return
-        if other.getZnak() == self.getZnak():
+        if type(other).__name__ == type(self).__name__:
             self.Spread()
             return
         className = type(other).__name__
