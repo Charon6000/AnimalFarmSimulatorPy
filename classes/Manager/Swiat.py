@@ -129,13 +129,16 @@ class Swiat(arcade.Window):
             height=self.marginTop/math.sqrt(3)
         )
 
-        @self.slider.event("on_event")
+        @self.slider.event("on_change")
         def on_slider_change(event):
+            self.sliderLabel.text = f"Rozmiar komórki {int(self.slider.value)}"
+
+        @self.slider.event("on_event")
+        def on_slider_event(event):
             if isinstance(event, arcade.gui.UIMouseReleaseEvent):
                 rect = self.slider.rect
                 if rect.x - rect.width <= event.x <= rect.x + rect.width and rect.y - rect.height <= event.y <= rect.y + rect.height:
                     self.cellSize = int(self.slider.value)
-                    self.sliderLabel.text = f"Rozmiar komórki {self.cellSize}"
                     self.resizeWindow()
                     print("Zmieniono rozmiar komorek")
 
