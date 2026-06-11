@@ -1,7 +1,5 @@
-import arcade
-import math
+import random, tkinter, json, arcade, math
 from arcade.gui import UIManager, UIDropdown, UIBoxLayout, UIFlatButton
-import random, tkinter, json
 from tkinter import filedialog
 from classes.Organisms import BarszczSosnowskiego, WilczeJagody, Wilk, Owca, Antylopa, Lis, Zolw, Trawa, Mlecz, Guarana, Czlowiek, CyberOwca
 from classes.Source import Organism, Animal, DisplayType
@@ -88,6 +86,8 @@ class Swiat(arcade.Window):
             return
         w = round((x - self.marginLeft/2)/ (self.cellSize + self.cellSeparator*2))
         h = round((y-self.marginTop/2)/ (self.cellSize + self.cellSeparator*2))
+        if h%2==1 and self.displayType == DisplayType.DisplayType.HEXAL:
+            w = round((x - self.marginLeft/2 - (self.cellSize + self.cellSeparator*2)/2)/ (self.cellSize + self.cellSeparator*2))
         if w < 0 or  w >= self.getCols() or h < 0 or h >= self.getRows():
             return
 
